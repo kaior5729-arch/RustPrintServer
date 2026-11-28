@@ -425,68 +425,80 @@
 
   <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
 
-  <!-- Modal Tutorial Animado / Didático -->
+  <!-- Modal Tutorial Interativo Guiado (Caixas Didáticas com Animações) -->
   <div id="tutorialModal" class="modal-backdrop" hidden>
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title-row">
-          <span class="tutorial-badge">Guia Rápido Passo a Passo</span>
-          <h3 id="tutTitle">Como Funciona o Rust Print Server</h3>
+          <span class="tutorial-badge">Guia Didático e Descomplicado</span>
+          <h3 id="tutTitle">Aprenda a Usar em Poucos Minutos</h3>
         </div>
         <button id="btnCloseTutorial" class="modal-close-btn" title="Fechar">&times;</button>
       </div>
 
       <div class="modal-body">
         <div class="tutorial-carousel">
-          <!-- Slide 1 -->
+          <!-- Passo 1 -->
           <div class="tut-slide active" data-step="1">
-            <div class="tut-anim-box">
-              <div class="anim-pc">
-                <svg viewBox="0 0 24 24" class="tut-svg-icon"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                <span class="anim-label">1. Computador Ativo</span>
-              </div>
-              <div class="anim-arrow">&rarr;</div>
-              <div class="anim-wifi-wave">
-                <svg viewBox="0 0 24 24" class="tut-svg-icon"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
-                <span class="anim-label">Rede Wi-Fi Criada</span>
+            <div class="tut-hero-banner hero-step-1">
+              <div class="floating-bubble bubble-1">💻 Computador Ativo</div>
+              <div class="floating-bubble bubble-2">📡 Sinal Wi-Fi</div>
+              <div class="tut-anim-scene">
+                <svg viewBox="0 0 24 24" class="tut-icon-glow"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <div class="pulse-ring"></div>
               </div>
             </div>
-            <h4>Passo 1: O Computador Gerencia Tudo</h4>
-            <p>Ao abrir o aplicativo no Windows, ele inicia o servidor e pode ligar o <strong>Ponto de Acesso Wi-Fi</strong> ou usar o seu <strong>Wi-Fi doméstico</strong>. As pessoas não precisam instalar nada no celular!</p>
+            
+            <div class="callout-box">
+              <div class="callout-tag">💡 O que fazer aqui:</div>
+              <h4 class="callout-title">1. Seu Computador é a Central</h4>
+              <p class="callout-desc">Basta deixar este aplicativo aberto no Windows. Ele gerencia as impressoras conectadas e cria automaticamente um ponto de conexão seguro para celulares e outros computadores.</p>
+              <div class="info-tip">
+                <strong>Dica para Leigos:</strong> Se você estiver em casa, selecione o seu <em>Wi-Fi doméstico</em> na aba Configurações para cobrir todos os cômodos!
+              </div>
+            </div>
           </div>
 
-          <!-- Slide 2 -->
+          <!-- Passo 2 -->
           <div class="tut-slide" data-step="2">
-            <div class="tut-anim-box">
-              <div class="anim-phone">
-                <svg viewBox="0 0 24 24" class="tut-svg-icon"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                <span class="anim-label">Celular ou Tablet</span>
-              </div>
-              <div class="anim-arrow">&rarr;</div>
-              <div class="anim-qr">
-                <svg viewBox="0 0 24 24" class="tut-svg-icon"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                <span class="anim-label">Câmera no QR Code</span>
+            <div class="tut-hero-banner hero-step-2">
+              <div class="floating-bubble bubble-1">📱 Celular ou Tablet</div>
+              <div class="floating-bubble bubble-2">📷 Aponte a Câmera</div>
+              <div class="tut-anim-scene">
+                <svg viewBox="0 0 24 24" class="tut-icon-glow"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                <div class="pulse-ring"></div>
               </div>
             </div>
-            <h4>Passo 2: Conectar e Abrir o Painel</h4>
-            <p>Os clientes ou alunos apontam a câmera para o <strong>QR Code Wi-Fi</strong> para entrar na rede e, em seguida, para o <strong>QR Code de Acesso</strong>. O painel web abre instantaneamente no navegador do celular.</p>
+
+            <div class="callout-box">
+              <div class="callout-tag">📷 Como conectar sem senha:</div>
+              <h4 class="callout-title">2. Aponte a Câmera no QR Code</h4>
+              <p class="callout-desc">Na tela inicial, você vê dois QR Codes. Primeiro aponte a câmera para o <strong>QR Code Wi-Fi</strong> para se conectar automaticamente. Depois aponte para o <strong>QR Code de Acesso</strong> para abrir a página de impressão.</p>
+              <div class="info-tip">
+                <strong>Zero Instalação:</strong> Os clientes, visitas ou funcionários <em>não precisam instalar nada</em> no celular! O painel abre direto no navegador.
+              </div>
+            </div>
           </div>
 
-          <!-- Slide 3 -->
+          <!-- Passo 3 -->
           <div class="tut-slide" data-step="3">
-            <div class="tut-anim-box">
-              <div class="anim-upload">
-                <svg viewBox="0 0 24 24" class="tut-svg-icon"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-                <span class="anim-label">PDF / Foto Enviada</span>
-              </div>
-              <div class="anim-arrow">&rarr;</div>
-              <div class="anim-print">
-                <svg viewBox="0 0 24 24" class="tut-svg-icon"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                <span class="anim-label">Impressão Concluída</span>
+            <div class="tut-hero-banner hero-step-3">
+              <div class="floating-bubble bubble-1">📄 Escolha o Arquivo</div>
+              <div class="floating-bubble bubble-2">🖨️ Sai na Hora</div>
+              <div class="tut-anim-scene">
+                <svg viewBox="0 0 24 24" class="tut-icon-glow"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <div class="pulse-ring"></div>
               </div>
             </div>
-            <h4>Passo 3: Envio e Impressão Instantânea</h4>
-            <p>O usuário seleciona o PDF ou foto no celular e toca em <strong>Imprimir</strong>. O arquivo vai direto para a impressora do computador, e você acompanha a fila ao vivo na tela!</p>
+
+            <div class="callout-box">
+              <div class="callout-tag">🚀 Como enviar o documento:</div>
+              <h4 class="callout-title">3. Toque em Imprimir</h4>
+              <p class="callout-desc">Na página que abriu no celular, clique em <strong>Escolher Arquivo</strong> (PDF, PNG ou foto) e toque no botão laranja <strong>Imprimir</strong>. O papel sai impresso imediatamente na máquina física!</p>
+              <div class="info-tip">
+                <strong>Empresarial:</strong> Se tiver computadores em outras salas (ex: Sala 1 e Sala 2), você pode escolher em qual impressora quer que saia!
+              </div>
+            </div>
           </div>
         </div>
 
@@ -498,9 +510,9 @@
       </div>
 
       <div class="modal-footer">
-        <button id="btnPrevTutorial" class="btn btn-secondary btn-sm" disabled>Anterior</button>
-        <div class="tut-progress-text"><span id="tutStepNum">1</span> de 3</div>
-        <button id="btnNextTutorial" class="btn btn-primary btn-sm">Próximo</button>
+        <button id="btnPrevTutorial" class="btn btn-secondary btn-sm" disabled>Voltar</button>
+        <div class="tut-progress-text">Etapa <span id="tutStepNum">1</span> de 3</div>
+        <button id="btnNextTutorial" class="btn btn-primary btn-sm">Continuar &rarr;</button>
       </div>
     </div>
   </div>

@@ -346,13 +346,30 @@ svg { display: block; }
 .m-modal-head h3 { margin: 0; font-size: 16px; color: var(--text); }
 .m-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
 .m-modal-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-.m-step { display: flex; gap: 12px; align-items: flex-start; }
-.m-step-num {
-  background: var(--accent); color: #fff; width: 26px; height: 26px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px;
-  flex-shrink: 0;
+.m-step { 
+  display: flex; 
+  gap: 14px; 
+  align-items: flex-start; 
+  background: var(--surface-2);
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
 }
-.m-step-text strong { font-size: 14px; display: block; margin-bottom: 2px; color: var(--text); }
-.m-step-text p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.m-step-num {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); 
+  color: #fff; 
+  width: 32px; 
+  height: 32px; 
+  border-radius: 50%;
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  font-weight: bold; 
+  font-size: 14px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(206, 90, 36, 0.3);
+}
+.m-step-text strong { font-size: 14px; display: block; margin-bottom: 3px; color: var(--text); }
+.m-step-text p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
 .m-modal-foot { padding: 12px 16px 16px; }
 .btn-block { width: 100%; }

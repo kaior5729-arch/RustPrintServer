@@ -3,5 +3,6 @@ Cargo.lock.bak
 .data/
 *.old.exe
 *.tmp
+*.WebView2/
 server_php/data/*.json
 server_php/uploads/*
