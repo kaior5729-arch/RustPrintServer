@@ -39,7 +39,7 @@ image = "0.25"
 opt-level = "s"
 lto = true
 codegen-units = 1
-strip = true
+strip = "debuginfo"
 
 [build-dependencies]
 winres = "0.1.12"

@@ -17,6 +17,7 @@ powershell -NoProfile -Command "Copy-Item 'target\release\build\webview2-com-sys
 
 echo.
 echo 2. Verificando cargo-wix e WiX Toolset...
+if exist target\wix_tools\candle.exe set "PATH=%CD%\target\wix_tools;%PATH%"
 where cargo-wix >nul 2>&1
 if %ERRORLEVEL% EQU 0 (
     echo Usando cargo-wix para empacotamento...
@@ -39,7 +40,7 @@ if %ERRORLEVEL% EQU 0 (
         pause
         exit /b %ERRORLEVEL%
     )
-    light.exe -nologo -ext WixUIExtension -ext WixUtilExtension -out target\wix\RustPrintServer-0.1.0.msi target\wix\main.wixobj
+    light.exe -nologo -sval -ext WixUIExtension -ext WixUtilExtension -out target\wix\RustPrintServer-0.1.0.msi target\wix\main.wixobj
     if %ERRORLEVEL% NEQ 0 (
         echo [ERRO] Falha na linkagem com light.exe.
         pause
