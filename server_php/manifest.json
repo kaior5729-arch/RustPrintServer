@@ -1,0 +1,21 @@
+{
+  "name": "Rust Print Server",
+  "short_name": "RustPrint",
+  "description": "Painel de Impressão e Comunidade de Impressoras",
+  "start_url": "index.php",
+  "display": "standalone",
+  "background_color": "#25282D",
+  "theme_color": "#CE5A24",
+  "icons": [
+    {
+      "src": "../assets/icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
