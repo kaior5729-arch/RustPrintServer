@@ -23,16 +23,19 @@
   --ink: #25282D;
   --paper: #F4F5F6;
   --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --dot-color: rgba(37, 40, 45, 0.12);
+  --dot-color-subtle: rgba(37, 40, 45, 0.05);
+  --topo-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='700' viewBox='0 0 1000 700'%3E%3Cpath d='M0,180 C250,90 450,260 700,160 C850,100 950,150 1000,180 M0,270 C200,360 420,200 680,290 C840,340 920,260 1000,280 M0,410 C240,320 460,480 720,380 C860,330 940,430 1000,420 M0,550 C260,620 500,490 740,580 C870,620 950,530 1000,560' fill='none' stroke='rgba(0,0,0,0.035)' stroke-width='1.5' stroke-dasharray='3 5'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #17191C;
-  --surface: #25282D;
-  --surface-2: #2E3238;
+  --bg: #141619;
+  --surface: #202328;
+  --surface-2: #282C32;
   --text: #EDEEF0;
   --muted: #9AA0A8;
-  --line: #373C43;
+  --line: #32373F;
   --line-strong: #4A5058;
   --accent: #F07832;
   --accent-2: #F07832;
@@ -47,14 +50,25 @@
   --alert-warn-bg: #3A3F46;
   --alert-text: #FFFFFF;
   --ink: #EDEEF0;
-  --paper: #2E3238;
+  --paper: #282C32;
+  --dot-color: rgba(255, 255, 255, 0.16);
+  --dot-color-subtle: rgba(255, 255, 255, 0.07);
+  --topo-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='700' viewBox='0 0 1000 700'%3E%3Cpath d='M0,180 C250,90 450,260 700,160 C850,100 950,150 1000,180 M0,270 C200,360 420,200 680,290 C840,340 920,260 1000,280 M0,410 C240,320 460,480 720,380 C860,330 940,430 1000,420 M0,550 C260,620 500,490 740,580 C870,620 950,530 1000,560' fill='none' stroke='rgba(255,255,255,0.04)' stroke-width='1.5' stroke-dasharray='3 5'/%3E%3Cpath d='M0,120 C300,220 600,110 1000,140 M0,480 C320,400 650,530 1000,470' fill='none' stroke='rgba(206,90,36,0.06)' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 /* ===== Base ===== */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; font: 15px/1.4 var(--font); color: var(--text); background: var(--surface);
+  margin: 0; font: 15px/1.4 var(--font); color: var(--text); background-color: var(--bg);
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(206, 90, 36, 0.07) 0%, transparent 60%),
+    radial-gradient(var(--dot-color) 1.25px, transparent 1.25px),
+    radial-gradient(var(--dot-color-subtle) 1px, transparent 1px),
+    var(--topo-wave);
+  background-size: 100% 100%, 24px 24px, 48px 48px, 1000px 700px;
+  background-position: 0 0, 0 0, 12px 12px, center;
+  background-attachment: fixed;
   -webkit-tap-highlight-color: transparent;
 }
 h1, h2, p, ul { margin: 0; padding: 0; }

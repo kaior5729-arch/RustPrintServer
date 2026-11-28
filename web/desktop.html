@@ -94,6 +94,14 @@
               <span id="ovServerPort">8080</span>
             </div>
             <div class="metric-row">
+              <span class="metric-label">Alcance da Rede:</span>
+              <select id="ovNetworkScope" class="scope-select" title="Selecione por onde os aparelhos vão se conectar">
+                <option value="auto">Detecção Automática</option>
+                <option value="local">Disparar no Wi-Fi Local (Roteador)</option>
+                <option value="hotspot">Ponto de Acesso (Hotspot Direto)</option>
+              </select>
+            </div>
+            <div class="metric-row">
               <span class="metric-label">Tempo ativo:</span>
               <span id="ovServerUptime">—</span>
             </div>
@@ -131,11 +139,15 @@
             </div>
           </div>
 
-          <!-- Bloco Wi-Fi Hotspot -->
+          <!-- Bloco Wi-Fi Hotspot com Diagnóstico Claro -->
           <div class="panel-box">
-            <div class="box-title">Ponto de Acesso Wi-Fi</div>
+            <div class="box-title">Ponto de Acesso Wi-Fi (Hotspot)</div>
             <div class="metric-row">
-              <span class="metric-label">Estado:</span>
+              <span class="metric-label">Suportado pelo Computador:</span>
+              <span class="badge badge-success" id="ovHotspotSupported">Verificando…</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Estado Atual:</span>
               <span class="badge badge-neutral" id="ovHotspotState">Desativado</span>
             </div>
             <div class="metric-row">
@@ -147,7 +159,7 @@
               <span id="ovHotspotIp">192.168.137.1</span>
             </div>
             <div class="metric-row">
-              <span class="metric-label">Clientes conectados:</span>
+              <span class="metric-label">Aparelhos conectados:</span>
               <span id="ovHotspotClients">0</span>
             </div>
             <div class="box-actions">
@@ -156,17 +168,29 @@
             </div>
           </div>
 
-          <!-- Bloco Acesso e QR Code -->
+          <!-- Bloco Acesso: Dois QR Codes (Wi-Fi e Web) Lado a Lado -->
           <div class="panel-box qr-box">
-            <div class="box-title">Acesso pelo Celular</div>
-            <div class="qr-preview-wrapper" id="qrContainer">
-              <div class="qr-placeholder">Gerando QR Code…</div>
+            <div class="box-title">Acesso Rápido — 2 QR Codes</div>
+            <div class="dual-qr-row">
+              <div class="single-qr-col">
+                <span class="qr-col-badge">1. Conectar ao Wi-Fi</span>
+                <div class="qr-preview-wrapper" id="qrWifiWrapper">
+                  <div class="qr-placeholder" id="qrWifiContainer">Carregando Wi-Fi…</div>
+                </div>
+                <span class="qr-col-sub" id="qrWifiSub">Rede: RustPrintServer</span>
+              </div>
+              <div class="single-qr-col">
+                <span class="qr-col-badge">2. Abrir Painel de Impressão</span>
+                <div class="qr-preview-wrapper" id="qrContainer">
+                  <div class="qr-placeholder">Gerando Web…</div>
+                </div>
+                <div class="qr-url-text" id="qrUrlDisplay">http://192.168.137.1:8080</div>
+              </div>
             </div>
-            <div class="qr-url-text" id="qrUrlDisplay">http://192.168.137.1:8080</div>
-            <div class="box-actions">
-              <button class="btn btn-secondary btn-sm" id="btnCopyUrl">Copiar Endereço</button>
+            <div class="box-actions" style="margin-top: 14px;">
+              <button class="btn btn-secondary btn-sm" id="btnCopyUrl">Copiar Link</button>
               <button class="btn btn-secondary btn-sm" id="btnOpenBrowser">Abrir Navegador</button>
-              <button class="btn btn-primary btn-sm" id="btnPrintQr">Imprimir QR Code</button>
+              <button class="btn btn-primary btn-sm" id="btnPrintQr">Imprimir Cartaz com QR Codes</button>
             </div>
           </div>
         </div>

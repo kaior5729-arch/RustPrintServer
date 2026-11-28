@@ -19,16 +19,22 @@
   --warn: #B54708;
   --warn-bg: #FEDF89;
   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica Neue", sans-serif;
+  --dot-color: rgba(37, 40, 45, 0.12);
+  --dot-color-subtle: rgba(37, 40, 45, 0.05);
+  --topo-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='700' viewBox='0 0 1000 700'%3E%3Cpath d='M0,180 C250,90 450,260 700,160 C850,100 950,150 1000,180 M0,270 C200,360 420,200 680,290 C840,340 920,260 1000,280 M0,410 C240,320 460,480 720,380 C860,330 940,430 1000,420 M0,550 C260,620 500,490 740,580 C870,620 950,530 1000,560' fill='none' stroke='rgba(0,0,0,0.035)' stroke-width='1.5' stroke-dasharray='3 5'/%3E%3C/svg%3E");
 }
 
 [data-theme="dark"] {
-  --bg-main: #181A1D;
-  --bg-panel: #25282D;
-  --border: #363B42;
+  --bg-main: #141619;
+  --bg-panel: #202328;
+  --border: #32373F;
   --text-main: #F4F5F6;
   --text-muted: #9AA0A8;
-  --bg-sidebar: #1E2024;
+  --bg-sidebar: #191B1F;
   --text-sidebar: #F4F5F6;
+  --dot-color: rgba(255, 255, 255, 0.16);
+  --dot-color-subtle: rgba(255, 255, 255, 0.07);
+  --topo-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='700' viewBox='0 0 1000 700'%3E%3Cpath d='M0,180 C250,90 450,260 700,160 C850,100 950,150 1000,180 M0,270 C200,360 420,200 680,290 C840,340 920,260 1000,280 M0,410 C240,320 460,480 720,380 C860,330 940,430 1000,420 M0,550 C260,620 500,490 740,580 C870,620 950,530 1000,560' fill='none' stroke='rgba(255,255,255,0.04)' stroke-width='1.5' stroke-dasharray='3 5'/%3E%3Cpath d='M0,120 C300,220 600,110 1000,140 M0,480 C320,400 650,530 1000,470' fill='none' stroke='rgba(206,90,36,0.06)' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 * {
@@ -42,6 +48,14 @@ body {
   font-size: 14px;
   color: var(--text-main);
   background-color: var(--bg-main);
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(206, 90, 36, 0.07) 0%, transparent 60%),
+    radial-gradient(var(--dot-color) 1.25px, transparent 1.25px),
+    radial-gradient(var(--dot-color-subtle) 1px, transparent 1px),
+    var(--topo-wave);
+  background-size: 100% 100%, 24px 24px, 48px 48px, 1000px 700px;
+  background-position: 0 0, 0 0, 12px 12px, center;
+  background-attachment: fixed;
   line-height: 1.5;
   overflow: hidden;
   user-select: none;
@@ -260,35 +274,102 @@ body {
   margin-top: 14px;
 }
 
-/* QR Code Box */
+/* QR Code Box & Layout Dual QR */
 .qr-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.dual-qr-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+}
+
+.single-qr-col {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  padding: 12px 8px;
+  background: rgba(0, 0, 0, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+[data-theme="dark"] .single-qr-col {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.qr-col-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: rgba(206, 90, 36, 0.12);
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  letter-spacing: 0.3px;
+  display: inline-block;
+}
+
+.qr-col-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 8px;
+  word-break: break-all;
 }
 
 .qr-preview-wrapper {
   background: #FFFFFF;
-  padding: 12px;
+  padding: 8px;
   border-radius: 6px;
   border: 1px solid var(--border);
-  display: inline-block;
-  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 140px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
 }
 
 .qr-preview-wrapper svg {
   display: block;
-  width: 170px;
-  height: 170px;
+  width: 100%;
+  height: 100%;
+}
+
+.qr-placeholder {
+  font-size: 12px;
+  color: #656D76;
 }
 
 .qr-url-text {
-  font-size: 13px;
+  font-size: 11.5px;
+  font-family: monospace;
   font-weight: 600;
   color: var(--primary);
   word-break: break-all;
-  margin-bottom: 8px;
+  margin-top: 8px;
+}
+
+.scope-select {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.scope-select:focus {
+  outline: none;
+  border-color: var(--primary);
 }
 
 /* Tabelas de Dados */

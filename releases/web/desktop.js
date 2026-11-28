@@ -126,8 +126,14 @@
 
   function updateHotspotUI(hs) {
     if (!hs) return;
-    $('ovHotspotState').textContent = hs.active ? 'Ativo' : 'Desativado';
-    $('ovHotspotState').className = 'badge ' + (hs.active ? 'badge-success' : 'badge-neutral');
+    if ($('ovHotspotSupported')) {
+      $('ovHotspotSupported').textContent = hs.supported ? 'Sim (Disponível)' : 'Não Suportado';
+      $('ovHotspotSupported').className = 'badge ' + (hs.supported ? 'badge-success' : 'badge-error');
+    }
+    if ($('ovHotspotState')) {
+      $('ovHotspotState').textContent = hs.active ? 'Ativo' : 'Desativado';
+      $('ovHotspotState').className = 'badge ' + (hs.active ? 'badge-success' : 'badge-neutral');
+    }
     $('ovHotspotSsid').textContent = hs.ssid || 'RustPrintServer';
     $('ovHotspotIp').textContent = hs.ip_address || '192.168.137.1';
     $('ovHotspotClients').textContent = hs.client_count || 0;
@@ -141,6 +147,7 @@
 
     if (hs.ssid) $('inputHotspotSsid').value = hs.ssid;
     if (hs.passphrase) $('inputHotspotPass').value = hs.passphrase;
+    if ($('qrWifiSub')) $('qrWifiSub').textContent = 'Rede: ' + (hs.ssid || 'RustPrintServer');
   }
 
   function refreshHotspot() {
@@ -153,11 +160,23 @@
   }
 
   function refreshQrCode() {
+    // 1. QR Code do Painel Web
     fetch('/api/qrcode/server')
       .then(function (r) { return r.text(); })
       .then(function (svg) {
         if (svg && svg.indexOf('<svg') !== -1) {
-          $('qrContainer').innerHTML = svg;
+          if ($('qrContainer')) $('qrContainer').innerHTML = svg;
+        }
+      })
+      .catch(function () { });
+
+    // 2. QR Code de Conexão Wi-Fi (Hotspot)
+    fetch('/api/qrcode/wifi')
+      .then(function (r) { return r.text(); })
+      .then(function (svg) {
+        if (svg && svg.indexOf('<svg') !== -1) {
+          if ($('qrWifiContainer')) $('qrWifiContainer').innerHTML = svg;
+          if ($('wifiQrContainer')) $('wifiQrContainer').innerHTML = svg;
         }
       })
       .catch(function () { });
@@ -320,55 +339,177 @@
     showToast('Painel atualizado.');
   });
 
-  function printSvgQr(svgHtml, titleText, subtitleText) {
-    var printWin = window.open('', '_blank', 'width=600,height=700');
+  // --- Cartaz de Autoatendimento em Alta Resolução (Folha A4 Impressa) ---
+  function printPlacardSheet(data) {
+    var printWin = window.open('', '_blank', 'width=800,height=900');
     if (!printWin) {
-      showToast('Permita pop-ups para imprimir o QR Code.', true);
+      showToast('Permita pop-ups para imprimir o Cartaz.', true);
       return;
     }
-    printWin.document.open();
-    printWin.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + titleText + '</title>' +
+
+    var html = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+      '<title>Cartaz de Impressão - ' + (data.printerName || 'Rust Print Server') + '</title>' +
       '<style>' +
-      'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 90vh; margin: 0; padding: 20px; text-align: center; color: #25282D; }' +
-      '.card { border: 2px dashed #CE5A24; border-radius: 12px; padding: 32px; max-width: 420px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }' +
-      'h1 { color: #CE5A24; margin: 0 0 10px 0; font-size: 24px; }' +
-      'p { font-size: 15px; margin: 8px 0; color: #555; }' +
-      '.qr-box { margin: 24px auto; width: 260px; height: 260px; }' +
-      '.qr-box svg { width: 100%; height: 100%; }' +
-      '.url-pill { background: #F4F5F6; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-family: monospace; font-size: 14px; word-break: break-all; margin-top: 14px; display: inline-block; }' +
-      '@media print { .no-print { display: none; } body { min-height: auto; } .card { box-shadow: none; border-color: #333; } }' +
+      '@page { size: A4 portrait; margin: 10mm; }' +
+      '* { box-sizing: border-box; margin: 0; padding: 0; }' +
+      'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #25282D; background: #FFFFFF; padding: 16px; }' +
+      '.placard { border: 3px solid #25282D; border-radius: 16px; padding: 24px; position: relative; max-width: 780px; margin: 0 auto; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }' +
+      '.corner-accent { position: absolute; width: 16px; height: 16px; border: 3px solid #CE5A24; }' +
+      '.ca-tl { top: 6px; left: 6px; border-right: none; border-bottom: none; }' +
+      '.ca-tr { top: 6px; right: 6px; border-left: none; border-bottom: none; }' +
+      '.ca-bl { bottom: 6px; left: 6px; border-right: none; border-top: none; }' +
+      '.ca-br { bottom: 6px; right: 6px; border-left: none; border-top: none; }' +
+      '.header { text-align: center; border-bottom: 2px dashed #E2E4E8; padding-bottom: 16px; margin-bottom: 20px; }' +
+      '.brand-tag { display: inline-block; background: #CE5A24; color: #FFFFFF; font-weight: 800; font-size: 13px; letter-spacing: 1px; padding: 4px 14px; border-radius: 20px; text-transform: uppercase; margin-bottom: 8px; }' +
+      '.title { font-size: 26px; font-weight: 900; color: #25282D; letter-spacing: -0.5px; margin-bottom: 4px; }' +
+      '.subtitle { font-size: 14px; color: #656D76; font-weight: 500; }' +
+      '.printer-badge { display: inline-flex; align-items: center; gap: 8px; background: #F4F5F6; border: 1px solid #D0D5DD; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-top: 10px; color: #25282D; }' +
+      '.steps-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }' +
+      '.step-card { border: 2px solid #E2E4E8; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; align-items: center; text-align: center; background: #FAFAFA; }' +
+      '.step-num-badge { background: #25282D; color: #FFFFFF; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 6px; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.5px; }' +
+      '.step-card.active-step .step-num-badge { background: #CE5A24; }' +
+      '.step-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; color: #25282D; }' +
+      '.qr-frame { background: #FFFFFF; border: 1px solid #D0D5DD; padding: 10px; border-radius: 10px; width: 190px; height: 190px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 12px; }' +
+      '.qr-frame svg { width: 100%; height: 100%; display: block; }' +
+      '.info-pill { background: #FFFFFF; border: 1px solid #E2E4E8; border-radius: 6px; padding: 6px 10px; font-size: 12.5px; font-weight: 600; color: #25282D; margin-top: 4px; width: 100%; word-break: break-all; }' +
+      '.info-pill span { color: #656D76; font-weight: 400; margin-right: 4px; }' +
+      '.step-desc { font-size: 12px; color: #656D76; line-height: 1.4; margin-top: 8px; }' +
+      '.footer-box { border-top: 2px dashed #E2E4E8; padding-top: 14px; text-align: center; display: flex; flex-direction: column; gap: 6px; }' +
+      '.features-row { display: flex; justify-content: center; gap: 16px; font-size: 12px; font-weight: 600; color: #CE5A24; flex-wrap: wrap; }' +
+      '.security-note { font-size: 11px; color: #8C94A0; margin-top: 4px; }' +
+      '@media print { body { padding: 0; background: none; } .placard { box-shadow: none; border-color: #000000; } .no-print { display: none; } }' +
       '</style></head><body>' +
-      '<div class="card">' +
-      '<h1>' + titleText + '</h1>' +
-      '<p>' + subtitleText + '</p>' +
-      '<div class="qr-box">' + svgHtml + '</div>' +
-      (subtitleText.indexOf('http') !== -1 ? '<div class="url-pill">' + subtitleText + '</div>' : '') +
-      '<p style="font-size:12px; color:#888; margin-top:20px;">Rust Print Server — Ponto de Impressão</p>' +
+      '<div class="placard">' +
+      '<div class="corner-accent ca-tl"></div><div class="corner-accent ca-tr"></div>' +
+      '<div class="corner-accent ca-bl"></div><div class="corner-accent ca-br"></div>' +
+      '<div class="header">' +
+      '  <div class="brand-tag">Autoatendimento</div>' +
+      '  <h1 class="title">Ponto de Impressão Sem Fio</h1>' +
+      '  <p class="subtitle">Conecte seu celular ou notebook e envie seus arquivos diretamente</p>' +
+      '  <div class="printer-badge">🖨️ Impressora: <strong>' + (data.printerName || 'Padrão do Sistema') + '</strong></div>' +
       '</div>' +
-      '<script>window.onload = function() { window.print(); };</script>' +
-      '</body></html>');
+      '<div class="steps-container">' +
+      '  <div class="step-card active-step">' +
+      '    <div class="step-num-badge">Passo 1</div>' +
+      '    <div class="step-title">Conectar ao Wi-Fi</div>' +
+      '    <div class="qr-frame">' + (data.wifiSvg || '<div style="font-size:12px;color:#888;">QR Wi-Fi</div>') + '</div>' +
+      '    <div class="info-pill"><span>Rede:</span><strong>' + (data.ssid || 'RustPrintServer') + '</strong></div>' +
+      '    <div class="info-pill"><span>Senha:</span><strong>' + (data.pass || 'Impressora123') + '</strong></div>' +
+      '    <div class="step-desc">Aponte a câmera do celular para conectar automaticamente sem digitar a senha.</div>' +
+      '  </div>' +
+      '  <div class="step-card active-step">' +
+      '    <div class="step-num-badge">Passo 2</div>' +
+      '    <div class="step-title">Abrir e Imprimir</div>' +
+      '    <div class="qr-frame">' + (data.serverSvg || '<div style="font-size:12px;color:#888;">QR Web</div>') + '</div>' +
+      '    <div class="info-pill" style="font-family:monospace; color:#CE5A24;">' + (data.serverUrl || 'http://192.168.137.1:8080') + '</div>' +
+      '    <div class="info-pill"><span>Formatos:</span><strong>PDF, Fotos (JPG/PNG), TXT</strong></div>' +
+      '    <div class="step-desc">Abra o site no navegador. Não é necessário instalar nenhum aplicativo!</div>' +
+      '  </div>' +
+      '</div>' +
+      '<div class="footer-box">' +
+      '  <div class="features-row">' +
+      '    <span>✓ Sem instalação de App</span>' +
+      '    <span>✓ Compatível com Android, iPhone, Windows e Mac</span>' +
+      '    <span>✓ Impressão Rápida e Direta</span>' +
+      '  </div>' +
+      '  <p class="security-note">🔒 Segurança & Privacidade: Os documentos são impressos imediatamente e apagados da memória local.</p>' +
+      '</div>' +
+      '</div>' +
+      '<script>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };</script>' +
+      '</body></html>';
+
+    printWin.document.open();
+    printWin.document.write(html);
     printWin.document.close();
   }
 
+  // Ação de Imprimir Cartaz Duplo
   $('btnPrintQr').addEventListener('click', function () {
-    var svg = $('qrContainer').innerHTML;
+    var serverSvg = $('qrContainer').innerHTML;
+    var wifiSvg = $('qrWifiContainer') ? $('qrWifiContainer').innerHTML : '';
     var url = $('qrUrlDisplay').textContent;
-    if (!svg || svg.indexOf('<svg') === -1) {
-      showToast('QR Code ainda não foi gerado.', true);
+    var ssid = $('ovHotspotSsid').textContent || 'RustPrintServer';
+    var pass = $('inputHotspotPass').value || 'Impressora123';
+    var printerName = $('ovPrinterName').textContent || 'Padrão';
+
+    if (!serverSvg || serverSvg.indexOf('<svg') === -1) {
+      showToast('Aguarde os QR Codes serem carregados.', true);
       return;
     }
-    printSvgQr(svg, 'Acesse o Painel de Impressão', url);
+
+    printPlacardSheet({
+      serverSvg: serverSvg,
+      wifiSvg: wifiSvg,
+      serverUrl: url,
+      ssid: ssid,
+      pass: pass,
+      printerName: printerName
+    });
   });
 
   $('btnPrintWifiQr').addEventListener('click', function () {
-    var svg = $('wifiQrContainer').innerHTML;
+    var wifiSvg = $('wifiQrContainer') ? $('wifiQrContainer').innerHTML : '';
     var ssid = $('inputHotspotSsid').value || 'RustPrintServer';
-    if (!svg || svg.indexOf('<svg') === -1) {
-      showToast('Gere o QR Code Wi-Fi primeiro.', true);
-      return;
-    }
-    printSvgQr(svg, 'Conecte-se ao Wi-Fi', 'Rede: ' + ssid);
+    var pass = $('inputHotspotPass').value || 'Impressora123';
+    var serverSvg = $('qrContainer').innerHTML;
+    var url = $('qrUrlDisplay').textContent;
+    var printerName = $('ovPrinterName').textContent || 'Padrão';
+
+    printPlacardSheet({
+      serverSvg: serverSvg,
+      wifiSvg: wifiSvg,
+      serverUrl: url,
+      ssid: ssid,
+      pass: pass,
+      printerName: printerName
+    });
   });
+
+  // Controle de Alcance de Rede na Visão Geral
+  var cachedInterfaces = [];
+  function updateNetworkScopeOptions() {
+    fetchJson('/api/interfaces').then(function (ifaces) {
+      cachedInterfaces = ifaces || [];
+    }).catch(function () {});
+  }
+  updateNetworkScopeOptions();
+
+  if ($('ovNetworkScope')) {
+    $('ovNetworkScope').addEventListener('change', function () {
+      var val = this.value;
+      if (val === 'local') {
+        var localIp = '';
+        for (var i = 0; i < cachedInterfaces.length; i++) {
+          var ip = cachedInterfaces[i].ip;
+          if (ip && ip !== '127.0.0.1' && ip.indexOf('192.168.137.') === -1) {
+            localIp = ip;
+            break;
+          }
+        }
+        if (localIp) {
+          postJson('/api/settings', { fixed_server_ip: localIp }).then(function () {
+            showToast('Disparando sistema no Wi-Fi Local (' + localIp + '). Todos na rede podem imprimir!');
+            refreshStatus();
+            refreshQrCode();
+          });
+        } else {
+          showToast('Nenhum IP de rede local Wi-Fi/Ethernet encontrado.', true);
+        }
+      } else if (val === 'hotspot') {
+        postJson('/api/settings', { fixed_server_ip: '192.168.137.1' }).then(function () {
+          showToast('Disparando sistema no Hotspot Wi-Fi (192.168.137.1).');
+          refreshStatus();
+          refreshQrCode();
+        });
+      } else {
+        postJson('/api/settings', { fixed_server_ip: '' }).then(function () {
+          showToast('Alcance definido para detecção automática.');
+          refreshStatus();
+          refreshQrCode();
+        });
+      }
+    });
+  }
 
   $('btnCopyUrl').addEventListener('click', function () {
     var url = $('qrUrlDisplay').textContent;
