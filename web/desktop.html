@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Rust Print Server — Central de Gerenciamento</title>
+  <link rel="icon" type="image/png" href="/assets/icon.png">
+  <link rel="stylesheet" href="/desktop/style.css">
+</head>
+<body>
+  <div class="window-shell">
+    
+    <!-- Barra Lateral de Navegação -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/assets/logo.png" alt="Logo" class="brand-icon" onerror="this.style.display='none'">
+        <div class="brand-titles">
+          <span class="brand-title">Rust Print</span>
+          <span class="brand-sub">Server v0.1.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" role="tablist">
+        <button class="nav-item active" data-tab="tab-inicio" role="tab">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Início</span>
+        </button>
+        <button class="nav-item" data-tab="tab-impressora" role="tab">
+          <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Impressora</span>
+        </button>
+        <button class="nav-item" data-tab="tab-wifi" role="tab">
+          <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+          <span>Rede Wi-Fi</span>
+        </button>
+        <button class="nav-item" data-tab="tab-dispositivos" role="tab">
+          <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span>Dispositivos</span>
+        </button>
+        <button class="nav-item" data-tab="tab-fila" role="tab">
+          <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Fila de Impressão</span>
+        </button>
+        <button class="nav-item" data-tab="tab-configuracoes" role="tab">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Configurações</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-toggle">
+          <button id="themeToggleBtn" class="btn-theme" title="Alternar tema claro/escuro">
+            <span id="themeLabel">Modo Claro</span>
+          </button>
+        </div>
+        <div class="server-badge">
+          <span class="status-dot dot-online" id="footerDot"></span>
+          <span id="footerStatus">Servidor Ativo</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="content-area">
+
+      <!-- Aba 1: Início -->
+      <section id="tab-inicio" class="tab-pane active">
+        <header class="pane-header">
+          <h2>Painel Geral</h2>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btnOpenTutorial">
+              <svg viewBox="0 0 24 24" width="16" height="16" style="margin-right:6px;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:2;"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Como Usar (Tutorial)
+            </button>
+            <button class="btn btn-primary" id="btnRefreshAll">Atualizar</button>
+          </div>
+        </header>
+
+        <div class="overview-grid">
+          <!-- Bloco Servidor -->
+          <div class="panel-box">
+            <div class="box-title">Servidor de Impressão</div>
+            <div class="metric-row">
+              <span class="metric-label">Status:</span>
+              <span class="badge badge-success" id="ovServerStatus">Iniciado</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Endereço IP:</span>
+              <strong id="ovServerIp">Carregando…</strong>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Porta:</span>
+              <span id="ovServerPort">8080</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Tempo ativo:</span>
+              <span id="ovServerUptime">—</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Dispositivos conectados:</span>
+              <span id="ovDevicesCount">0</span>
+            </div>
+            <div class="box-actions">
+              <button class="btn btn-secondary btn-sm" id="btnToggleServer">Parar Servidor</button>
+              <button class="btn btn-secondary btn-sm" id="btnRestartServer">Reiniciar</button>
+            </div>
+          </div>
+
+          <!-- Bloco Impressora -->
+          <div class="panel-box">
+            <div class="box-title">Impressora</div>
+            <div class="metric-row">
+              <span class="metric-label">Nome:</span>
+              <strong id="ovPrinterName">Carregando…</strong>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Estado:</span>
+              <span class="badge badge-success" id="ovPrinterStatus">ONLINE</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Modo operacional:</span>
+              <span class="badge badge-warning" id="ovPrinterMode">REAL</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Trabalhos na fila:</span>
+              <strong id="ovQueueCount">0</strong>
+            </div>
+            <div class="box-actions">
+              <button class="btn btn-secondary btn-sm" id="btnToggleMock">Alternar MOCK / REAL</button>
+            </div>
+          </div>
+
+          <!-- Bloco Wi-Fi Hotspot -->
+          <div class="panel-box">
+            <div class="box-title">Ponto de Acesso Wi-Fi</div>
+            <div class="metric-row">
+              <span class="metric-label">Estado:</span>
+              <span class="badge badge-neutral" id="ovHotspotState">Desativado</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Nome da rede (SSID):</span>
+              <strong id="ovHotspotSsid">RustPrintServer</strong>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">IP do Hotspot:</span>
+              <span id="ovHotspotIp">192.168.137.1</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Clientes conectados:</span>
+              <span id="ovHotspotClients">0</span>
+            </div>
+            <div class="box-actions">
+              <button class="btn btn-primary btn-sm" id="btnStartHotspot">Iniciar Hotspot</button>
+              <button class="btn btn-secondary btn-sm" id="btnStopHotspot">Parar Hotspot</button>
+            </div>
+          </div>
+
+          <!-- Bloco Acesso e QR Code -->
+          <div class="panel-box qr-box">
+            <div class="box-title">Acesso pelo Celular</div>
+            <div class="qr-preview-wrapper" id="qrContainer">
+              <div class="qr-placeholder">Gerando QR Code…</div>
+            </div>
+            <div class="qr-url-text" id="qrUrlDisplay">http://192.168.137.1:8080</div>
+            <div class="box-actions">
+              <button class="btn btn-secondary btn-sm" id="btnCopyUrl">Copiar Endereço</button>
+              <button class="btn btn-secondary btn-sm" id="btnOpenBrowser">Abrir Navegador</button>
+              <button class="btn btn-primary btn-sm" id="btnPrintQr">Imprimir QR Code</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Atividades Recentes -->
+        <div class="panel-box activities-box">
+          <div class="box-title">Atividades e Eventos Recentes</div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Horário</th>
+                  <th>Arquivo</th>
+                  <th>Resultado</th>
+                  <th>Detalhe</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody">
+                <tr><td colspan="4" class="text-center">Nenhum evento registrado ainda.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba 2: Impressora -->
+      <section id="tab-impressora" class="tab-pane">
+        <header class="pane-header">
+          <h2>Gerenciamento de Impressoras</h2>
+          <button class="btn btn-primary" id="btnRefreshPrinters">Recarregar Lista</button>
+        </header>
+
+        <div class="panel-box">
+          <div class="box-title">Impressoras Instaladas no Windows</div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Impressora</th>
+                  <th>Porta</th>
+                  <th>Padrão</th>
+                  <th>Status</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="printersTableBody">
+                <tr><td colspan="5" class="text-center">Buscando impressoras…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="box-title">Modo de Operação</div>
+          <p>O modo <strong>REAL</strong> envia os trabalhos diretamente ao spooler de impressão do Windows. O modo <strong>MOCK</strong> simula os trabalhos na fila sem realizar impressão física.</p>
+          <div class="mode-control-row">
+            <span>Modo atual: <strong id="printerModeDetail">REAL</strong></span>
+            <button class="btn btn-secondary" id="btnToggleModeTab">Alternar Modo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba 3: Rede Wi-Fi -->
+      <section id="tab-wifi" class="tab-pane">
+        <header class="pane-header">
+          <h2>Ponto de Acesso Wi-Fi do Windows</h2>
+          <button class="btn btn-primary" id="btnRefreshHotspot">Verificar Estado</button>
+        </header>
+
+        <div class="panel-box">
+          <div class="box-title">Diagnóstico do Adaptador</div>
+          <div class="diag-list">
+            <div class="diag-item">
+              <span class="diag-label">Adaptador Wi-Fi detectado:</span>
+              <span id="diagAdapterName">Verificando…</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-label">Suporte a Ponto de Acesso / Mobile Hotspot:</span>
+              <span id="diagSupported" class="badge badge-success">Sim</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-label">Estado operacional atual:</span>
+              <span id="diagState" class="badge badge-neutral">Off</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-label">Informações complementares:</span>
+              <span id="diagDetails">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="box-title">Controle do Hotspot</div>
+          <div class="hotspot-form">
+            <div class="form-group">
+              <label for="inputHotspotSsid">Nome da Rede Wi-Fi (SSID):</label>
+              <input type="text" id="inputHotspotSsid" class="form-control" value="RustPrintServer">
+            </div>
+            <div class="form-group">
+              <label for="inputHotspotPass">Senha da Rede (mínimo 8 caracteres):</label>
+              <input type="password" id="inputHotspotPass" class="form-control" value="Impressora123">
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" id="btnStartHotspotTab">Iniciar Hotspot</button>
+              <button class="btn btn-secondary" id="btnStopHotspotTab">Parar Hotspot</button>
+              <button class="btn btn-secondary" id="btnRestartHotspotTab">Reiniciar</button>
+              <button class="btn btn-secondary" id="btnShowWifiQr">Exibir QR Code Wi-Fi</button>
+              <button class="btn btn-primary" id="btnPrintWifiQr" hidden>Imprimir QR Wi-Fi</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box" id="wifiQrBox" hidden>
+          <div class="box-title">QR Code de Conexão Wi-Fi</div>
+          <p>Aponte a câmera do celular para conectar automaticamente à rede sem precisar digitar a senha:</p>
+          <div class="qr-preview-wrapper" id="wifiQrContainer"></div>
+        </div>
+      </section>
+
+      <!-- Aba 4: Dispositivos Conectados -->
+      <section id="tab-dispositivos" class="tab-pane">
+        <header class="pane-header">
+          <h2>Dispositivos Conectados</h2>
+          <button class="btn btn-primary" id="btnRefreshDevices">Atualizar Dispositivos</button>
+        </header>
+
+        <div class="panel-box">
+          <div class="box-title">Dispositivos Detectados na Rede Local e Hotspot</div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Endereço IP</th>
+                  <th>Endereço MAC</th>
+                  <th>Interface</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="devicesTableBody">
+                <tr><td colspan="4" class="text-center">Buscando dispositivos conectados…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba 5: Fila de Impressão -->
+      <section id="tab-fila" class="tab-pane">
+        <header class="pane-header">
+          <h2>Fila de Impressão</h2>
+          <button class="btn btn-primary" id="btnRefreshQueue">Atualizar Fila</button>
+        </header>
+
+        <div class="panel-box">
+          <div class="box-title">Trabalhos no Spooler</div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Documento</th>
+                  <th>Status</th>
+                  <th>Enviado em</th>
+                </tr>
+              </thead>
+              <tbody id="queueTableBody">
+                <tr><td colspan="4" class="text-center">Nenhum trabalho na fila de impressão.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba 6: Configurações -->
+      <section id="tab-configuracoes" class="tab-pane">
+        <header class="pane-header">
+          <h2>Configurações do Aplicativo</h2>
+          <button class="btn btn-primary" id="btnSaveSettings">Salvar Alterações</button>
+        </header>
+
+        <div class="panel-box">
+          <div class="box-title">Servidor HTTP</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="cfgPort">Porta HTTP:</label>
+              <input type="number" id="cfgPort" class="form-control" value="8080" min="1" max="65535">
+            </div>
+            <div class="form-group">
+              <label for="cfgHost">Interface de escuta:</label>
+              <input type="text" id="cfgHost" class="form-control" value="0.0.0.0">
+            </div>
+            <div class="form-group">
+              <label for="cfgInterfaceSelect">Modo de Rede e Alcance (Interface):</label>
+              <select id="cfgInterfaceSelect" class="form-control">
+                <option value="">Detecção Automática (Priorizar Hotspot)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cfgFixedIp">IP Customizado do Servidor / QR Code (opcional):</label>
+              <input type="text" id="cfgFixedIp" class="form-control" placeholder="Ex: 192.168.18.28 (preenchido pela interface acima)">
+            </div>
+            <div class="form-group">
+              <label for="cfgUploadMb">Limite de upload (MB):</label>
+              <input type="number" id="cfgUploadMb" class="form-control" value="25" min="1" max="200">
+            </div>
+            <div class="form-group checkbox-group">
+              <input type="checkbox" id="cfgAutoStartServer" checked>
+              <label for="cfgAutoStartServer">Iniciar servidor automaticamente ao abrir o aplicativo</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="box-title">Hotspot Wi-Fi</div>
+          <div class="form-grid">
+            <div class="form-group checkbox-group">
+              <input type="checkbox" id="cfgAutoStartHotspot">
+              <label for="cfgAutoStartHotspot">Ativar Hotspot automaticamente na inicialização</label>
+            </div>
+            <div class="form-group">
+              <label for="cfgHotspotSsid">Nome da Rede (SSID):</label>
+              <input type="text" id="cfgHotspotSsid" class="form-control" value="RustPrintServer">
+            </div>
+            <div class="form-group">
+              <label for="cfgHotspotPass">Senha da Rede:</label>
+              <input type="password" id="cfgHotspotPass" class="form-control" value="Impressora123">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="box-title">Interface e Comportamento Windows</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="cfgTheme">Tema da Interface:</label>
+              <select id="cfgTheme" class="form-control">
+                <option value="system">Seguir padrão do Windows</option>
+                <option value="light">Claro</option>
+                <option value="dark">Escuro</option>
+              </select>
+            </div>
+            <div class="form-group checkbox-group">
+              <input type="checkbox" id="cfgMinimizeToTray" checked>
+              <label for="cfgMinimizeToTray">Minimizar para a bandeja do sistema (System Tray)</label>
+            </div>
+            <div class="form-group checkbox-group">
+              <input type="checkbox" id="cfgCloseToTray">
+              <label for="cfgCloseToTray">Fechar janela envia para a bandeja em vez de encerrar</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+
+  <!-- Modal Tutorial Animado / Didático -->
+  <div id="tutorialModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="tutorial-badge">Guia Rápido Passo a Passo</span>
+          <h3 id="tutTitle">Como Funciona o Rust Print Server</h3>
+        </div>
+        <button id="btnCloseTutorial" class="modal-close-btn" title="Fechar">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="tutorial-carousel">
+          <!-- Slide 1 -->
+          <div class="tut-slide active" data-step="1">
+            <div class="tut-anim-box">
+              <div class="anim-pc">
+                <svg viewBox="0 0 24 24" class="tut-svg-icon"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span class="anim-label">1. Computador Ativo</span>
+              </div>
+              <div class="anim-arrow">&rarr;</div>
+              <div class="anim-wifi-wave">
+                <svg viewBox="0 0 24 24" class="tut-svg-icon"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+                <span class="anim-label">Rede Wi-Fi Criada</span>
+              </div>
+            </div>
+            <h4>Passo 1: O Computador Gerencia Tudo</h4>
+            <p>Ao abrir o aplicativo no Windows, ele inicia o servidor e pode ligar o <strong>Ponto de Acesso Wi-Fi</strong> ou usar o seu <strong>Wi-Fi doméstico</strong>. As pessoas não precisam instalar nada no celular!</p>
+          </div>
+
+          <!-- Slide 2 -->
+          <div class="tut-slide" data-step="2">
+            <div class="tut-anim-box">
+              <div class="anim-phone">
+                <svg viewBox="0 0 24 24" class="tut-svg-icon"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                <span class="anim-label">Celular ou Tablet</span>
+              </div>
+              <div class="anim-arrow">&rarr;</div>
+              <div class="anim-qr">
+                <svg viewBox="0 0 24 24" class="tut-svg-icon"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span class="anim-label">Câmera no QR Code</span>
+              </div>
+            </div>
+            <h4>Passo 2: Conectar e Abrir o Painel</h4>
+            <p>Os clientes ou alunos apontam a câmera para o <strong>QR Code Wi-Fi</strong> para entrar na rede e, em seguida, para o <strong>QR Code de Acesso</strong>. O painel web abre instantaneamente no navegador do celular.</p>
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="tut-slide" data-step="3">
+            <div class="tut-anim-box">
+              <div class="anim-upload">
+                <svg viewBox="0 0 24 24" class="tut-svg-icon"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+                <span class="anim-label">PDF / Foto Enviada</span>
+              </div>
+              <div class="anim-arrow">&rarr;</div>
+              <div class="anim-print">
+                <svg viewBox="0 0 24 24" class="tut-svg-icon"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span class="anim-label">Impressão Concluída</span>
+              </div>
+            </div>
+            <h4>Passo 3: Envio e Impressão Instantânea</h4>
+            <p>O usuário seleciona o PDF ou foto no celular e toca em <strong>Imprimir</strong>. O arquivo vai direto para a impressora do computador, e você acompanha a fila ao vivo na tela!</p>
+          </div>
+        </div>
+
+        <div class="tut-dots">
+          <span class="tut-dot active" data-step="1"></span>
+          <span class="tut-dot" data-step="2"></span>
+          <span class="tut-dot" data-step="3"></span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnPrevTutorial" class="btn btn-secondary btn-sm" disabled>Anterior</button>
+        <div class="tut-progress-text"><span id="tutStepNum">1</span> de 3</div>
+        <button id="btnNextTutorial" class="btn btn-primary btn-sm">Próximo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/desktop/app.js"></script>
+</body>
+</html>

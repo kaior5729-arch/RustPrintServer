@@ -1,0 +1,45 @@
+[package]
+name = "rust-print-server"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Servidor de Impressão Windows, Ponto de Acesso Wi-Fi e Painel Web Local"
+authors = ["Rust Print Server"]
+license = "MIT"
+repository = "https://github.com/rust-print-server/rust-print-server"
+homepage = "https://github.com/rust-print-server/rust-print-server"
+build = "build.rs"
+
+[package.metadata.wix]
+upgrade-guid = "8F9C4A21-5B3E-4D78-90A1-C34E5F678901"
+path-guid = "B2E1D3F4-6A5C-47E8-9123-D45E6F789012"
+license = false
+eula = false
+
+[dependencies]
+# Somente as features usadas (em vez de "full") para um binário menor e compilação mais rápida.
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "fs", "io-util", "io-std", "signal", "sync"] }
+axum = { version = "0.7", features = ["multipart"] }
+tower-http = { version = "0.5", features = ["trace"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+chrono = "0.4"
+uuid = { version = "1", features = ["v4"] }
+tokio-util = "0.7"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+qrcode = "0.14"
+tao = "0.36"
+wry = "0.48"
+tray-icon = "0.24"
+image = "0.25"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+
+[build-dependencies]
+winres = "0.1.12"

@@ -1,0 +1,178 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
+    <Product
+        Id='*'
+        Name='Rust Print Server'
+        UpgradeCode='8F9C4A21-5B3E-4D78-90A1-C34E5F678901'
+        Manufacturer='Rust Print Server'
+        Language='1046'
+        Codepage='1252'
+        Version='0.1.0'>
+
+        <Package
+            Id='*'
+            Keywords='Installer'
+            Description='Rust Print Server - Servidor de Impressão e Ponto de Acesso Wi-Fi'
+            Comments='Aplicativo Windows Profissional'
+            Manufacturer='Rust Print Server'
+            InstallerVersion='300'
+            Languages='1046'
+            Compressed='yes'
+            SummaryCodepage='1252'
+            InstallScope='perMachine'
+        />
+
+        <MajorUpgrade
+            Schedule='afterInstallInitialize'
+            DowngradeErrorMessage='Uma versão mais recente do Rust Print Server já está instalada no sistema.'
+        />
+
+        <Media Id='1' Cabinet='media1.cab' EmbedCab='yes' DiskPrompt='CD-ROM #1' />
+        <Property Id='DiskPrompt' Value="Pacote de Instalação do Rust Print Server" />
+
+        <Icon Id='ProductIcon' SourceFile='assets\icon.ico' />
+        <Property Id='ARPPRODUCTICON' Value='ProductIcon' />
+        <Property Id='ARPHELPLINK' Value='https://github.com/rust-print-server/rust-print-server' />
+
+        <!-- Estrutura de Diretórios -->
+        <Directory Id='TARGETDIR' Name='SourceDir'>
+            <!-- Arquivos de Programas -->
+            <Directory Id='ProgramFilesFolder' Name='PFiles'>
+                <Directory Id='APPLICATIONFOLDER' Name='Rust Print Server'>
+                    <Component Id='MainExecutable' Guid='A1B2C3D4-E5F6-47A8-9B0C-1D2E3F4A5B6C'>
+                        <File
+                            Id='rust_print_server_exe'
+                            Name='rust-print-server.exe'
+                            DiskId='1'
+                            Source='target\release\rust-print-server.exe'
+                            KeyPath='yes'>
+                            <!-- Atalho na Área de Trabalho -->
+                            <Shortcut
+                                Id='DesktopShortcut'
+                                Directory='DesktopFolder'
+                                Name='Rust Print Server'
+                                Description='Servidor de Impressão e Hotspot Wi-Fi'
+                                WorkingDirectory='APPLICATIONFOLDER'
+                                Icon='ProductIcon'
+                                IconIndex='0'
+                                Advertise='yes'
+                            />
+                        </File>
+                        <File
+                            Id='webview2_loader_dll'
+                            Name='WebView2Loader.dll'
+                            DiskId='1'
+                            Source='target\release\WebView2Loader.dll'
+                        />
+                    </Component>
+
+                    <!-- Subpasta web/ -->
+                    <Directory Id='WEBDIR' Name='web'>
+                        <Component Id='WebFiles' Guid='B2C3D4E5-F6A7-48B9-0C1D-2E3F4A5B6C7D'>
+                            <File Id='web_index' Name='index.html' DiskId='1' Source='web\index.html' KeyPath='yes' />
+                            <File Id='web_style' Name='style.css' DiskId='1' Source='web\style.css' />
+                            <File Id='web_app' Name='app.js' DiskId='1' Source='web\app.js' />
+                            <File Id='web_desktop_html' Name='desktop.html' DiskId='1' Source='web\desktop.html' />
+                            <File Id='web_desktop_css' Name='desktop.css' DiskId='1' Source='web\desktop.css' />
+                            <File Id='web_desktop_js' Name='desktop.js' DiskId='1' Source='web\desktop.js' />
+                        </Component>
+                    </Directory>
+
+                    <!-- Subpasta assets/ -->
+                    <Directory Id='ASSETSDIR' Name='assets'>
+                        <Component Id='AssetFiles' Guid='C3D4E5F6-A7B8-49C0-1D2E-3F4A5B6C7D8E'>
+                            <File Id='asset_logo' Name='logo.png' DiskId='1' Source='assets\logo.png' KeyPath='yes' />
+                            <File Id='asset_icon' Name='icon.png' DiskId='1' Source='assets\icon.png' />
+                            <File Id='asset_ico' Name='icon.ico' DiskId='1' Source='assets\icon.ico' />
+                        </Component>
+                    </Directory>
+                </Directory>
+            </Directory>
+
+            <!-- Menu Iniciar -->
+            <Directory Id='ProgramMenuFolder'>
+                <Directory Id='ApplicationProgramsFolder' Name='Rust Print Server'>
+                    <Component Id='ApplicationShortcut' Guid='D4E5F6A7-B8C9-40D1-2E3F-4A5B6C7D8E9F'>
+                        <Shortcut
+                            Id='ApplicationStartMenuShortcut'
+                            Name='Rust Print Server'
+                            Description='Central de Gerenciamento do Rust Print Server'
+                            Target='[APPLICATIONFOLDER]rust-print-server.exe'
+                            WorkingDirectory='APPLICATIONFOLDER'
+                            Icon='ProductIcon'
+                            IconIndex='0'
+                        />
+                        <Shortcut
+                            Id='UninstallProduct'
+                            Name='Desinstalar Rust Print Server'
+                            Description='Remove o Rust Print Server do computador'
+                            Target='[System64Folder]msiexec.exe'
+                            Arguments='/x [ProductCode]'
+                        />
+                        <RemoveFolder Id='CleanUpShortCut' Directory='ApplicationProgramsFolder' On='uninstall' />
+                        <RegistryValue Root='HKCU' Key='Software\RustPrintServer\RustPrintServer' Name='installed' Type='integer' Value='1' KeyPath='yes' />
+                    </Component>
+                </Directory>
+            </Directory>
+
+            <!-- Área de Trabalho -->
+            <Directory Id='DesktopFolder' Name='Desktop' />
+
+            <!-- Dados do Usuário em C:\RustPrintServer\ (Preservados na desinstalação) -->
+            <Directory Id='WINDOWSVOLUME' Name='WindowsVolume'>
+                <Directory Id='DATA_ROOT' Name='RustPrintServer'>
+                    <Component Id='DataDirectoryStructure' Guid='E5F6A7B8-C9D0-41E2-3F4A-5B6C7D8E9F0A' Permanent='yes' NeverOverwrite='yes'>
+                        <CreateFolder Directory='DATA_ROOT' />
+                        <RegistryValue Root='HKLM' Key='Software\RustPrintServer\RustPrintServer' Name='DataDir' Type='string' Value='C:\RustPrintServer' KeyPath='yes' />
+                    </Component>
+                    <Directory Id='DATA_TEMP' Name='temp'>
+                        <Component Id='TempDataFolder' Guid='F6A7B8C9-D0E1-42F3-4A5B-6C7D8E9F0A1B' Permanent='yes' NeverOverwrite='yes'>
+                            <CreateFolder Directory='DATA_TEMP' />
+                        </Component>
+                    </Directory>
+                    <Directory Id='DATA_CONFIG' Name='config'>
+                        <Component Id='ConfigDataFolder' Guid='A7B8C9D0-E1F2-43A4-5B6C-7D8E9F0A1B2C' Permanent='yes' NeverOverwrite='yes'>
+                            <CreateFolder Directory='DATA_CONFIG' />
+                        </Component>
+                    </Directory>
+                    <Directory Id='DATA_LOGS' Name='logs'>
+                        <Component Id='LogsDataFolder' Guid='B8C9D0E1-F2A3-44B5-6C7D-8E9F0A1B2C3D' Permanent='yes' NeverOverwrite='yes'>
+                            <CreateFolder Directory='DATA_LOGS' />
+                        </Component>
+                    </Directory>
+                </Directory>
+            </Directory>
+        </Directory>
+
+        <SetDirectory Id='WINDOWSVOLUME' Value='[WindowsVolume]' />
+
+        <!-- Recursos instalados -->
+        <Feature Id='Complete' Title='Rust Print Server' Description='Pacote completo com servidor, interface desktop, hotspot Wi-Fi e recursos web.' Level='1' ConfigurableDirectory='APPLICATIONFOLDER'>
+            <ComponentRef Id='MainExecutable' />
+            <ComponentRef Id='WebFiles' />
+            <ComponentRef Id='AssetFiles' />
+            <ComponentRef Id='ApplicationShortcut' />
+            <ComponentRef Id='DataDirectoryStructure' />
+            <ComponentRef Id='TempDataFolder' />
+            <ComponentRef Id='ConfigDataFolder' />
+            <ComponentRef Id='LogsDataFolder' />
+        </Feature>
+
+        <!-- Configuração da Interface Gráfica do Instalador -->
+        <Property Id='WIXUI_INSTALLDIR' Value='APPLICATIONFOLDER' />
+        <Property Id='WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT' Value='Iniciar o Rust Print Server ao concluir' />
+        <Property Id='WIXUI_EXITDIALOGOPTIONALCHECKBOX' Value='1' />
+
+        <UI>
+            <UIRef Id='WixUI_InstallDir' />
+            <!-- Ação personalizada para iniciar o aplicativo na conclusão se selecionado -->
+            <Publish Dialog='ExitDialog' Control='Finish' Event='DoAction' Value='LaunchApplication'>
+                WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed
+            </Publish>
+        </UI>
+
+        <Property Id='WixShellExecTarget' Value='[APPLICATIONFOLDER]rust-print-server.exe' />
+        <CustomAction Id='LaunchApplication' BinaryKey='WixCA' DllEntry='WixShellExec' Impersonate='yes' />
+
+    </Product>
+</Wix>

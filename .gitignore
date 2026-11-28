@@ -1,0 +1,7 @@
+/target
+Cargo.lock.bak
+.data/
+*.old.exe
+*.tmp
+server_php/data/*.json
+server_php/uploads/*

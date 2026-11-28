@@ -1,0 +1,25 @@
+{
+  "project": "Rust Print Server - Dedicated Server & Enterprise Mesh Architecture",
+  "version": "1.0.0",
+  "overview": "Mecanismo de integração empresarial onde múltiplos computadores com impressoras conectadas (ex: Sala 1 com Epson, Sala 2 com HP) formam uma rede federada unificada.",
+  "features": {
+    "node_discovery": {
+      "mode": "hybrid",
+      "p2p_multicast": "Descoberta automática via UDP broadcast/multicast (porta 8089) onde nós na mesma rede local se anunciam periodicamente com hostname, IP e lista de impressoras físicas.",
+      "dedicated_server": "Para empresas com múltiplas sub-redes (VLANs diferentes), um Servidor Central Dedicado (Linux/Windows) agrega o catálogo de todos os nós (Salas 1, 2, 3...) e distribui os trabalhos."
+    },
+    "cross_print_routing": {
+      "description": "Qualquer cliente (Desktop, Web ou Mobile) conectado a qualquer nó vê todas as impressoras da empresa. Ao imprimir na 'Epson Sala 1' a partir do PC da 'Sala 2', o documento é encaminhado automaticamente via HTTP interno autenticado para o nó responsável pela impressora física.",
+      "fallback": "Fila remota resiliente com retransmissão e confirmação de entrega."
+    },
+    "device_identity": {
+      "types": ["desktop", "mobile", "web"],
+      "attributes": ["hostname", "device_name", "client_ip", "os", "agent_type"],
+      "audit": "Todos os logs de impressão identificam a origem com precisão (ex: 'iPhone de Kaio via Web', 'PC-SALA-2 (Desktop)')"
+    }
+  },
+  "cloud_relay_dedicated_mode": {
+    "enabled": true,
+    "description": "Servidor central dedicado que recebe tráfego de filiais ou salas isoladas via WebSocket seguro (WSS) sem necessidade de portas abertas em roteadores locais."
+  }
+}
